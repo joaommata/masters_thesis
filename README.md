@@ -76,7 +76,9 @@ final_experiment/        everything used in the thesis (start here)
 ├── demo/                static HTML viewer of example cases (open demo/index.html)
 ├── C0_train.csv, C0_checkpoint_selection.csv, C2_dataset.csv, Original_Test.csv
 │                        the patient-level split definitions
-└── README.md            detailed technical notes on the pipeline and its design decisions
+├── HANDOVER.md          setup on a new machine, backup contents, paper → notebook map
+├── DESIGN_NOTES.md      detailed technical notes on the pipeline and its design decisions
+└── README.md            overview and run order
 code/                    earlier development code; final_experiment still imports a few
                          shared modules from here (code/c1, code/c2)
 notebooks/               exploratory notebooks from earlier phases (not used in the thesis)
@@ -134,7 +136,7 @@ DISEASE=effusion bsub -env "all" < final_experiment/jobs/cf_levels.sh         # 
 ```
 
 Then run the notebooks listed above to produce the figures and tables.
-`final_experiment/README.md` documents the design decisions in detail: uncertainty
+`final_experiment/DESIGN_NOTES.md` documents the design decisions in detail: uncertainty
 policy, leakage guards, how K counterfactuals are ensembled, and cost control.
 
 > **Note:** the job scripts were written for the DTU HPC (LSF) cluster. They contain

@@ -2,7 +2,7 @@
 
 For whoever picks this up without João (MIDL rebuttal, January 2027). It covers
 how to set up a new machine, what is in the backup, and where every result in
-the paper comes from. Design details are in [`README.md`](README.md).
+the paper comes from. Design details are in [`DESIGN_NOTES.md`](DESIGN_NOTES.md).
 
 **Rule of thumb:** most reviewer requests can be answered from the saved
 per-image predictions, without retraining anything. Retraining is only needed
@@ -39,7 +39,7 @@ to change a model.
    `git diff final_experiment/tables` should show no number changes.
 
 Running jobs:
-- **DTU cluster (LSF):** use the `submit_*.sh` scripts as described in
+- **DTU cluster (LSF):** use the `submit_*.sh` scripts listed in
   `README.md`. Always pass `-env "all, VAR=value"` to `bsub`: DTU's submit filter
   wipes the environment otherwise, and the job silently runs with defaults.
 - **Any other machine:** `./final_experiment/jobs/run_local.sh <task>` runs the
@@ -142,7 +142,7 @@ then the C2 chain. C1 attributes describe the image, not the task, so they are r
 (`C0_custom_split.ipynb` builds them), the label map in
 `code/c0_final_predictions.py`, C0 training, C1 attributes
 (`code/c1_build_attribute_vector_subset.py`, with `--schema-csv` pointing at an
-existing attribute table so the column order matches), then stages 2–4 of
+existing attribute table so the column order matches), then stages 1–4 of
 `README.md`. Several days of compute at CheXpert scale.
 
 ---

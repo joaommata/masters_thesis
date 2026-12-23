@@ -7,6 +7,11 @@ scripts, and links to the results they produced.
 Nothing in here reads the pre-rebuild splits. Anything that does is legacy and
 lives under `../code/`, `../jobs/` and `/work3/s251710/thesis_results/C0_custom/`.
 
+> **New here?** Start with [`HANDOVER.md`](HANDOVER.md): setup on a new machine,
+> the backup archives, and where every paper result comes from. This file holds
+> the detailed design notes. Commands below use LSF (`bsub`); without LSF, use
+> `jobs/run_local.sh`.
+
 ## Layout
 
 ```
@@ -65,12 +70,15 @@ attributes describe the *image* (demographics, per-anatomy geometry, radiomics),
 not the question asked about it, so the same 95,825-row attribute table is reused
 by every disease. Only the C0 half changes.
 
-| # | stage | scope | command | status |
-|---|---|---|---|---|
-| 1 | train C0 | **once** | `bsub < final_experiment/jobs/train_c0_multilabel_final.sh` | done (U-Ignore) |
-| 2 | C0 predictions | per disease | `DISEASE=x bsub < final_experiment/jobs/c0_final_predictions.sh` | effusion done |
-| 3 | C1 attributes | **once** | `bsub < final_experiment/jobs/build_c1_c2_dataset.sh` | done |
-| 4 | build `c2_data.csv` | per disease | `python final_experiment/code/c2_build_dataset.py --disease x` | effusion done |
+| # | stage | scope | command |
+|---|---|---|---|
+| 1 | train C0 | **once** | `bsub < final_experiment/jobs/train_c0_multilabel_final.sh` |
+| 2 | C0 predictions | per disease | `DISEASE=x bsub < final_experiment/jobs/c0_final_predictions.sh` |
+| 3 | C1 attributes | **once** | `bsub < final_experiment/jobs/build_c1_c2_dataset.sh` |
+| 4 | build `c2_data.csv` | per disease | `python final_experiment/code/c2_build_dataset.py --disease x` |
+
+All four stages are done for the five competition tasks and for the three C0
+backbones (DenseNet-121, ResNet-50, ViT-B/16).
 
 ### Adding a disease
 
@@ -85,15 +93,20 @@ Available: `effusion pneumothorax cardiomegaly atelectasis consolidation edema
 pneumonia`. It skips stage 2 if the predictions already exist (`FORCE=1` to
 redo), then always rebuilds `c2_data.csv`.
 
-### Then train C2 (legacy path)
+### Then train C2
+
+One chain per task: folds and counterfactual pairing, then the attribute MLP and
+the image CNN in parallel, then their ensemble.
 
 ```bash
-python code/c2/c2_cv_pipeline_new_split.py --backbone final --disease pneumothorax
+CF_COUNT=10 ./final_experiment/jobs/submit_chain.sh cardiomegaly   # LSF
+./final_experiment/jobs/run_local.sh cardiomegaly                  # no LSF, final system only
 ```
 
-`--backbone final` resolves to `C2_final/`, registered in `BACKBONE_MAP` across
-the c2 pipelines. It is a **new** tree: the legacy `C2_custom/` results are left
-untouched, so old and new never overwrite each other.
+Results land in `$THESIS_RESULTS/C2_final_results/<task>/knn_correct_cf/cf_<K>/`
+(`attributes/`, `images/<model>/`, `ensemble/`). The older
+`code/c2/c2_cv_pipeline_*.py` pipelines are legacy and were not used for the
+thesis or the paper.
 
 ### What stage 4 produces
 
@@ -298,9 +311,9 @@ table. They are not stored anywhere: `c2_folds.py` caches only the CF *pairing*
 frame from it in about 40 seconds. Storing it instead would cost ~12 GB per
 (disease, source, K).
 
-KNN counterfactuals on this split are done for all five diseases at K=1; the
-generated (diffusion) source is still the placeholder described in
-`c2_cf_sources.DiffusionCFSource`.
+Retrieved (KNN) counterfactuals are done for all five tasks at K=1, 5 and 10.
+Generated (diffusion) counterfactuals exist for a 20,000-image subset per task
+(`CF_levels/`, three graded levels), read by `c2_cf_sources.DiffusionCFSource`.
 
 ## Where results actually live
 
@@ -314,7 +327,10 @@ The prediction and assembly scripts symlink their own output back into
 `results/` automatically (`--link-into`), which is where `C0_ignore_effusion`
 and `C2_dataset_attributes.csv` come from.
 
-## Results so far
+## Early results (C0)
+
+Final C2 results are in `results/summary/` and the notebooks; see `HANDOVER.md`.
+
 
 **C0, U-Ignore** (job 29335635) — best epoch 3, selection mean competition AUC
 **0.8116**, `Original_Test` **0.8504**. Beats the pre-rebuild hybrid run (0.8091)

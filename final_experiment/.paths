@@ -1,0 +1,5 @@
+# Paths this checkout currently uses. Read by configure.sh; do not edit by hand.
+OLD_REPO="/zhome/d0/a/221493/thesis"
+OLD_RESULTS="/work3/s251710/thesis_results"
+OLD_DATA="/work3/s251710/thesis_data"
+OLD_ENV="/work3/s251710/thesis_env"

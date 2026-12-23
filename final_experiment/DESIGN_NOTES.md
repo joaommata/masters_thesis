@@ -1,22 +1,58 @@
-# final_experiment: design notes
+# final_experiment: appendix (design notes)
 
-Detailed decisions behind the pipeline (split, uncertainty policy, leakage guards,
-how K counterfactuals are handled, cost and memory). For an overview see
-[`README.md`](README.md); for setup on a new machine see [`HANDOVER.md`](HANDOVER.md).
+The guide is [`README.md`](README.md). This appendix holds how to extend the
+method (A), less common traps (B), and the detailed design decisions behind the
+pipeline (split, uncertainty policy, leakage guards, how K counterfactuals are
+handled, cost and memory).
+
+## A. Extending the method
+
+**Another C0 backbone.** Three are built in (`densenet121`, `resnet50`,
+`vit_b_16`). A new one goes in three places: `DEFAULT_RECIPE`, `build_model` and
+`build_transform` in `code/c0_train_multilabel_final.py`; the embedding and
+Grad-CAM hooks (the `args.arch` branches near line 277) in
+`code/c0_final_predictions.py`; and its embedding width in `EMB_DIM` in
+`code/c0_arch.py`. Then train it (`jobs/train_c0_resnet.sh` as template) and run
+`jobs/arch_setup.sh <arch>`, `jobs/submit_arch.sh <arch>` and
+`code/c2_arch_compare.py`. Per task, the counterfactual pairing alone takes about
+11.5 CPU hours, and the CNN several GPU hours.
+
+**Another CheXpert finding.** Run `jobs/run_disease.sh` with `DISEASE=<name>`
+(pneumothorax and pneumonia are already mapped in `code/c0_final_predictions.py`),
+then the C2 chain. C1 attributes describe the image, not the task, so they are
+reused.
+
+**Another dataset.** You need split CSVs in CheXpert's format
+(`C0_custom_split.ipynb` builds them), the label map in
+`code/c0_final_predictions.py`, C0 training, and C1 attributes
+(`code/c1_build_attribute_vector_subset.py`, with `--schema-csv` pointing at an
+existing attribute table so the column order matches). Then run stages 3–6 of
+the guide. Expect several days of compute at CheXpert scale.
+
+## B. More traps
+
+- **Counterfactual retrieval order:** to reproduce which neighbours were
+  retrieved, use `c2_scce.RetrievalSpace`, not a re-standardised attribute table.
+  A later fix to the clinical ratios changed the space slightly.
+- **After regenerating Grad-CAMs**, delete `knn_correct_cf/gradcam_cache/`, which
+  the case-card notebook caches.
+- **The older `../archive/code/cf/cf_generation.py`** uses the wrong C0. FastDiME
+  settings come from FastDiME_Med's `CFgenerating/config_cf.py`. We start at
+  T0 = 150 with guidance scale 150.
+- **CheXpert Plus reports:** use `impression_fixed`, not `report_fixed`.
+
+## C. Design notes
 
 The clean rebuild (2026-09-04). Everything the final pipeline needs lives here:
 split definitions, the scripts that consume them, the LSF jobs that run those
 scripts, and links to the results they produced.
 
 Nothing in here reads the pre-rebuild splits. Anything that does is legacy and
-lives under `../code/`, `../jobs/` and `/work3/s251710/thesis_results/C0_custom/`.
+lives under `../archive/` and `/work3/s251710/thesis_results/C0_custom/`.
 
-> **New here?** Start with [`HANDOVER.md`](HANDOVER.md): setup on a new machine,
-> the backup archives, and where every paper result comes from. This file holds
-> the detailed design notes. Commands below use LSF (`bsub`); without LSF, use
-> `jobs/run_local.sh`.
+Commands below use LSF (`bsub`); without LSF, use `jobs/run_local.sh`.
 
-## Layout
+### Layout
 
 ```
 C0_train.csv, C0_checkpoint_selection.csv,   split definitions — scripts locate
@@ -33,7 +69,7 @@ Both notebooks stay at the top level on purpose: `C0_custom_split.ipynb` writes
 its CSVs with **relative** paths, so re-running it from a subdirectory would
 scatter them.
 
-## The split
+### The split
 
 Patient-level, frontal only, seed 42. Blanks were filled with `0.0` upstream, so
 the CSVs hold only `1 / 0 / -1` and contain no NaN.
@@ -50,7 +86,7 @@ the earlier patient leak, applied at the source rather than in the CV splitter.
 `c0_train_multilabel_final.py` re-asserts train/selection disjointness at
 startup, so a future notebook edit fails loudly instead of leaking silently.
 
-## Uncertainty policy: U-Ignore
+### Uncertainty policy: U-Ignore
 
 `-1` is masked **per label**: an uncertain cell contributes zero gradient for
 that label while the row still trains the other 13. You lose cells, not rows.
@@ -67,7 +103,7 @@ AUC is always computed on confidently-labelled rows only, under **every** policy
 so the five policies are directly comparable and reported discrimination never
 depends on the choice.
 
-## Pipeline — four stages
+### Pipeline — four stages
 
 Two of the four run **once in total**; two run **once per disease**. C1
 attributes describe the *image* (demographics, per-anatomy geometry, radiomics),
@@ -84,7 +120,7 @@ by every disease. Only the C0 half changes.
 All four stages are done for the five competition tasks and for the three C0
 backbones (DenseNet-121, ResNet-50, ViT-B/16).
 
-### Adding a disease
+#### Adding a disease
 
 Stages 2 and 4 are chained in one job, so a new disease is a single submit:
 
@@ -97,7 +133,7 @@ Available: `effusion pneumothorax cardiomegaly atelectasis consolidation edema
 pneumonia`. It skips stage 2 if the predictions already exist (`FORCE=1` to
 redo), then always rebuilds `c2_data.csv`.
 
-### Then train C2
+#### Then train C2
 
 One chain per task: folds and counterfactual pairing, then the attribute MLP and
 the image CNN in parallel, then their ensemble.
@@ -109,10 +145,10 @@ CF_COUNT=10 ./final_experiment/jobs/submit_chain.sh cardiomegaly   # LSF
 
 Results land in `$THESIS_RESULTS/C2_final_results/<task>/knn_correct_cf/cf_<K>/`
 (`attributes/`, `images/<model>/`, `ensemble/`). The older
-`code/c2/c2_cv_pipeline_*.py` pipelines are legacy and were not used for the
+`../archive/code/c2/c2_cv_pipeline_*.py` pipelines are legacy and were not used for the
 thesis or the paper.
 
-### What stage 4 produces
+#### What stage 4 produces
 
 `$THESIS_RESULTS/C2_final/<disease>/c2_data.csv` — 95,825 rows x 1,486 columns:
 
@@ -128,7 +164,7 @@ pipelines run unchanged. The schema is the legacy one minus the 7 SDN
 `prob_<layer>` columns, which were dropped from the project — harmless, since
 `c2_feature_spec.C0_DERIVED_COLS` is only ever subtracted to form `meta_cols`.
 
-### Leakage guards in stage 4
+#### Leakage guards in stage 4
 
 The pipelines build the attribute space by **subtraction**: anything not named in
 `meta_cols` silently becomes a feature. Four groups are dropped and then asserted
@@ -143,13 +179,13 @@ absent from the output:
 - `Sex`, `Frontal/Lateral`, `AP/PA` — strings that crash `StandardScaler`. Their
   numeric forms (`age_pred`, `sex_male`, `sex_female`) are inside the 454 and stay.
 
-## More than one counterfactual per query (K)
+### More than one counterfactual per query (K)
 
 K is the number of counterfactuals retrieved for each query. Everything so far
 ran at K=1. K=5 and K=10 are the next axis, and the pipeline is set up so that
 adding them costs one pairing job, not one per K.
 
-### Why K is nearly free
+#### Why K is nearly free
 
 `cf_paths` is written **nearest first**, and nothing else about a fold depends on
 K: the split is seeded (42), the scaler is fit on the same train rows and the
@@ -184,7 +220,7 @@ exactly the prefix of the new one. That is what makes the K sweep one experiment
 rather than three runs that share a directory name. `load_folds` also derives on
 demand, so a trainer asked for a K it can slice will never re-run the search.
 
-### Running a K: one pass, everything else derived
+#### Running a K: one pass, everything else derived
 
 K only enters at inference. Both ladders train on the nearest counterfactual, so
 the model is the same object at K=1, K=5 and K=10, and the score it gives to
@@ -231,7 +267,7 @@ many counterfactuals a fixed model is scored against.
 names (`at_effusion_k10`), so two K for one disease never collide in the results
 tree or in `bjobs`.
 
-### How K is combined: score ensembling, in both ladders
+#### How K is combined: score ensembling, in both ladders
 
 One model, K predictions, averaged. Never an average of features.
 
@@ -271,7 +307,7 @@ with a `reused_from.json` marker). That is a claim and not just a saving: the
 baselines do not move with K, which is what lets a difference across K be read as
 coming from the counterfactual side alone.
 
-### CNN cost control
+#### CNN cost control
 
 Three things keep the CNN ladder affordable at K=10 rather than 10x:
 
@@ -288,7 +324,7 @@ Three things keep the CNN ladder affordable at K=10 rather than 10x:
   drops a `reused_from.json` next to it so this is visible later.
   `--no-reuse-k-invariant` retrains them.
 
-### Memory
+#### Memory
 
 Each frame holds one counterfactual per row, so a frame is the same size at K=10
 as at K=1. What grows is the *number* of test frames: the attribute trainer keeps
@@ -301,13 +337,13 @@ K=1 run reached. Both fit the 8-slot reservation (64 GB) the jobs already ask
 for. The change that pays for this is building design matrices one config at a
 time instead of all seventeen at once, which the previous version did.
 
-### Pool sizes
+#### Pool sizes
 
 The CF pool is one prediction class of the train fold, so K cannot exceed it. The
 smallest pool across the five diseases is consolidation's TP pool at ~3,880 rows
 per fold, so K=10 has ample room. `NearestNeighbors` raises if it does not.
 
-## Where the counterfactual columns come from
+### Where the counterfactual columns come from
 
 `c2_data.csv` carries no `delta_*` or `cf_*` columns — neither did the legacy
 table. They are not stored anywhere: `c2_folds.py` caches only the CF *pairing*
@@ -319,7 +355,7 @@ Retrieved (KNN) counterfactuals are done for all five tasks at K=1, 5 and 10.
 Generated (diffusion) counterfactuals exist for a 20,000-image subset per task
 (`CF_levels/`, three graded levels), read by `c2_cf_sources.DiffusionCFSource`.
 
-## Where results actually live
+### Where results actually live
 
 The bytes stay on work3 (`C2_dataset_c0_effusion.csv` alone is 1.7 GB) and are
 reachable through `results/`:
@@ -331,9 +367,9 @@ The prediction and assembly scripts symlink their own output back into
 `results/` automatically (`--link-into`), which is where `C0_ignore_effusion`
 and `C2_dataset_attributes.csv` come from.
 
-## Early results (C0)
+### Early results (C0)
 
-Final C2 results are in `results/summary/` and the notebooks; see `HANDOVER.md`.
+Final C2 results are in `results/summary/` and the notebooks; see [`README.md`](README.md).
 
 
 **C0, U-Ignore** (job 29335635) — best epoch 3, selection mean competition AUC
@@ -352,9 +388,9 @@ threshold. `c0_final_predictions.py` slices one observation out of the 14 by nam
 (effusion = logit 10, read from `labels.json`) and backprops **only** that logit
 for Grad-CAM. All 14 probabilities are still written to `all_probs_<split>.csv`.
 
-## External dependencies (2)
+### External dependencies (2)
 
-1. `jobs/stage_chexpert.sh` is a **copy** of `../../jobs/stage_chexpert.sh`,
+1. `jobs/stage_chexpert.sh` is a **copy** of the legacy `../../jobs/stage_chexpert.sh` (not in git),
    brought in because `jobs/` is gitignored and this folder should be
    self-contained under version control. The legacy copy still serves the
    pre-rebuild jobs; keep the two in sync only if you change staging.

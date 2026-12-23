@@ -30,3 +30,8 @@ MSc_Dissertation-15/
 # thesis + paper LaTeX sources (backed up to the private drive, not public)
 MSc_Dissertation-16/
 Counterfactuals_for_Selective_Classification/
+
+# local links to cluster storage (not needed; configure.sh rewrites repo/data/ paths)
+/data
+/results
+/venv

@@ -23,7 +23,7 @@ space) and generate them (classifier-guided diffusion), then train confidence sc
 notebook produces which result.
 
 ```
-final_experiment/   code, job scripts, notebooks, figures, tables, result summaries
+final_experiment/   code/, jobs/, notebooks/, figures/, tables/, result summaries
 code/               3 shared modules the pipeline imports (c1/, c2/)
 archive/            earlier development code and notebooks, not used for the results
 requirements.txt    Python 3.9 packages

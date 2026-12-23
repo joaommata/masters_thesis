@@ -57,17 +57,17 @@ Commands below use LSF (`bsub`); without LSF, use `jobs/run_local.sh`.
 ```
 C0_train.csv, C0_checkpoint_selection.csv,   split definitions — scripts locate
 C2_dataset.csv, Original_Test.csv            them via REPO/final_experiment/
-C0_custom_split.ipynb                        builds the four CSVs above
-c0_analyse_predictions.ipynb                 analysis
+notebooks/                                   analysis notebooks (C0_custom_split.ipynb
+                                             builds the four CSVs above)
 code/                                        the finalized scripts
 jobs/                                        the LSF jobs that run them
 results/                                     symlinks -> /work3 (bytes are too big for the repo)
 figures/
 ```
 
-Both notebooks stay at the top level on purpose: `C0_custom_split.ipynb` writes
-its CSVs with **relative** paths, so re-running it from a subdirectory would
-scatter them.
+Every notebook's first cell steps up from `notebooks/` to `final_experiment/`,
+and all their paths are relative to that. This matters for `C0_custom_split.ipynb`,
+which writes the split CSVs with **relative** paths: run that first cell.
 
 ### The split
 

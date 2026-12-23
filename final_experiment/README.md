@@ -10,7 +10,7 @@ per-image predictions in the backup. Retraining is only needed to change a model
 
 ```
 code/         pipeline scripts          jobs/      job scripts (LSF, or plain bash)
-*.ipynb       analysis notebooks        figures/, tables/   their outputs
+notebooks/    analysis notebooks        figures/, tables/   their outputs
 results/summary/   all aggregate results (AUROCs, bootstrap p-values), no per-image data
 C0_train.csv, C0_checkpoint_selection.csv, C2_dataset.csv, Original_Test.csv   the patient split
 ```
@@ -35,7 +35,7 @@ cd -
 - **Images.** Download CheXpert-v1.0-small under your own data agreement into
   `--data`. You need them only for steps that read X-rays: C0, C1, the CNNs,
   Grad-CAMs and X-ray figures.
-- **Check.** Run `TABLES.ipynb`. It rebuilds every LaTeX table in `tables/`, so
+- **Check.** Run `notebooks/TABLES.ipynb`. It rebuilds every LaTeX table in `tables/`, so
   `git diff tables/` should show no changed numbers.
 
 ## 2. The backup (shared drive, private)
@@ -92,6 +92,9 @@ attribute MLP 0.919, CNN 0.916, ad-MSP 0.917.
 | Another backbone or dataset | [`DESIGN_NOTES.md`, appendix A](DESIGN_NOTES.md#a-extending-the-method) | Days |
 
 ## 5. Notebooks
+
+All notebooks are in `notebooks/` (figure notebooks in `viz/`). Their first cell
+moves the kernel to `final_experiment/`, so all paths are relative to that folder.
 
 **Paper results.** The thesis and the paper number their tables differently, so
 they are matched here by content.

@@ -1,0 +1,9 @@
+side,group,n,error %,support: % outside,against: % outside,outside = % of image,against mostly outside (% of non-empty),against map empty (%)
+Positive predictions,all,9143,28.8,35.0,37.6,41.7,21.2,11.3
+Positive predictions,group A,1872,9.1,30.8,50.1,41.6,45.0,41.0
+Positive predictions,group B,2847,20.3,32.5,39.8,41.1,26.5,8.6
+Positive predictions,group C,4424,42.6,38.4,33.1,42.0,12.0,0.5
+Negative predictions,all,9104,12.3,22.9,63.8,38.0,74.5,12.0
+Negative predictions,group A,3301,2.5,20.6,70.4,36.2,85.4,21.9
+Negative predictions,group B,3180,10.3,22.9,66.9,38.1,80.5,10.3
+Negative predictions,group C,2623,27.1,25.8,53.8,40.0,56.9,1.4

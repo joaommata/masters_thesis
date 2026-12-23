@@ -1,0 +1,28 @@
+{
+  "archs": [
+    "densenet121",
+    "vit_b_16",
+    "resnet50"
+  ],
+  "diseases": [
+    "effusion",
+    "atelectasis",
+    "cardiomegaly",
+    "consolidation",
+    "edema"
+  ],
+  "n_boot": 5000,
+  "seed": 0,
+  "msp_variant": "threshold",
+  "source": "knn_correct_cf",
+  "k": 10,
+  "attr": "MLP_I+C+D",
+  "cnn": "dual_sal",
+  "ensemble": {
+    "effusion": "ens_lr",
+    "atelectasis": "ens_lr",
+    "cardiomegaly": "ens_lr",
+    "consolidation": "ens_rank",
+    "edema": "ens_lr"
+  }
+}

@@ -1,0 +1,6 @@
+disease,t,side only,within neg: MSP,within neg: ad-MSP = margin = density,within pos: MSP,within pos: ad-MSP = margin = density,overall: MSP,overall: ad-MSP,overall: logit-MSP,overall: margin,overall: density
+effusion,0.393,0.6267,0.7767,0.7767,0.7348,0.7392,0.7803,0.7817,0.7574,0.7026,0.7412
+atelectasis,0.189,0.8249,0.6629,0.6629,0.3997,0.6152,0.8184,0.8632,0.6236,0.5123,0.5766
+cardiomegaly,0.16,0.8622,0.7311,0.7311,0.5189,0.7379,0.8953,0.9169,0.7409,0.5085,0.6354
+consolidation,0.067,0.9267,0.6913,0.6913,0.3821,0.6179,0.9251,0.9463,0.6665,0.4567,0.5405
+edema,0.285,0.742,0.77,0.77,0.614,0.6976,0.8109,0.8303,0.7301,0.6146,0.6809

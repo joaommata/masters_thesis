@@ -1,0 +1,6 @@
+kind,members,method,auc_mean,auc_std,delta_vs_best
+ensemble,MLP_I+C+D+P_prob + dual_sal_scalars_prob,rank,0.9206211723678448,0.0029815373811184235,0.0017629483277378233
+ensemble,MLP_I+C+D+P_prob + dual_sal_scalars_prob,lr,0.9206131763369646,0.0029645141964715804,0.0017549522968576259
+ensemble,MLP_I+C+D+P_prob + dual_sal_scalars_prob,mean,0.9204424828069172,0.00297772832712134,0.0015842587668102315
+component,MLP_I+C+D+P_prob,-,0.918858224040107,0.0027899418996544956,
+component,dual_sal_scalars_prob,-,0.9162705231449568,0.002928681129437609,

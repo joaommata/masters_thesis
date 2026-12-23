@@ -6,7 +6,7 @@ output/
 configs/
 FastDiME_Med/
 code/bash/
-jobs/
+/jobs/
 # large derived tables symlinked in from work3
 final_experiment/*_attributes.csv
 
@@ -26,3 +26,7 @@ notebooks/impact_texture_features.ipynb
 
 # thesis LaTeX source (kept separately)
 MSc_Dissertation-15/
+
+# thesis + paper LaTeX sources (backed up to the private drive, not public)
+MSc_Dissertation-16/
+Counterfactuals_for_Selective_Classification/

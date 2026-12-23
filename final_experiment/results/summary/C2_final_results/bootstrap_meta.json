@@ -1,0 +1,235 @@
+{
+ "created": "2026-10-02T12:05:48",
+ "n_boot": 5000,
+ "seed": 0,
+ "alpha": 0.05,
+ "model": "MLP",
+ "msp_variant": "threshold",
+ "diseases": [
+  "effusion",
+  "atelectasis",
+  "cardiomegaly",
+  "consolidation",
+  "edema"
+ ],
+ "families": {
+  "I": [
+   "I"
+  ],
+  "I+C": [
+   "I+C"
+  ],
+  "I+C+D": [
+   "I+C+D"
+  ]
+ },
+ "cnn_families": {
+  "xi": [
+   "xi"
+  ],
+  "dual": [
+   "dual"
+  ],
+  "dual_sal": [
+   "dual_sal"
+  ]
+ },
+ "final": {
+  "k": 10,
+  "attr": "I+C+D",
+  "cnn": "dual_sal",
+  "prob": false
+ },
+ "prob_pairs": {
+  "attr": [
+   "I+C+D+P",
+   "I+C+D"
+  ],
+  "cnn": [
+   "dual_sal_scalars",
+   "dual_sal"
+  ]
+ },
+ "picks": {
+  "effusion": {
+   "I": [
+    "I@K10"
+   ],
+   "I+C": [
+    "I+C@K10"
+   ],
+   "I+C+D": [
+    "I+C+D@K10"
+   ],
+   "cnn_xi": [
+    "CNN xi@K10"
+   ],
+   "cnn_dual": [
+    "CNN dual@K10"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K10"
+   ],
+   "best_attr": "I+C+D@K10",
+   "best_cnn": "CNN dual_sal@K10",
+   "best_ens": "ENS lr@K10",
+   "best_comp": "I+C+D@K10",
+   "best_all": "ENS lr@K10",
+   "ens_k": 10,
+   "ens_attr": "I+C+D@K10",
+   "ens_cnn": "CNN dual_sal@K10",
+   "ens_best_comp": "I+C+D@K10",
+   "ens_mean": "ENS mean@K10",
+   "ens_rank": "ENS rank@K10",
+   "ens_lr": "ENS lr@K10",
+   "prob_attr_hi": "I+C+D+P@K10",
+   "prob_attr_lo": "I+C+D@K10",
+   "prob_cnn_hi": "CNN dual_sal_scalars@K10",
+   "prob_cnn_lo": "CNN dual_sal@K10"
+  },
+  "atelectasis": {
+   "I": [
+    "I@K10"
+   ],
+   "I+C": [
+    "I+C@K10"
+   ],
+   "I+C+D": [
+    "I+C+D@K10"
+   ],
+   "cnn_xi": [
+    "CNN xi@K10"
+   ],
+   "cnn_dual": [
+    "CNN dual@K10"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K10"
+   ],
+   "best_attr": "I+C+D@K10",
+   "best_cnn": "CNN dual_sal@K10",
+   "best_ens": "ENS lr@K10",
+   "best_comp": "I+C+D@K10",
+   "best_all": "ENS lr@K10",
+   "ens_k": 10,
+   "ens_attr": "I+C+D@K10",
+   "ens_cnn": "CNN dual_sal@K10",
+   "ens_best_comp": "I+C+D@K10",
+   "ens_mean": "ENS mean@K10",
+   "ens_rank": "ENS rank@K10",
+   "ens_lr": "ENS lr@K10",
+   "prob_attr_hi": "I+C+D+P@K10",
+   "prob_attr_lo": "I+C+D@K10",
+   "prob_cnn_hi": "CNN dual_sal_scalars@K10",
+   "prob_cnn_lo": "CNN dual_sal@K10"
+  },
+  "cardiomegaly": {
+   "I": [
+    "I@K10"
+   ],
+   "I+C": [
+    "I+C@K10"
+   ],
+   "I+C+D": [
+    "I+C+D@K10"
+   ],
+   "cnn_xi": [
+    "CNN xi@K10"
+   ],
+   "cnn_dual": [
+    "CNN dual@K10"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K10"
+   ],
+   "best_attr": "I+C+D@K10",
+   "best_cnn": "CNN dual_sal@K10",
+   "best_ens": "ENS lr@K10",
+   "best_comp": "I+C+D@K10",
+   "best_all": "ENS lr@K10",
+   "ens_k": 10,
+   "ens_attr": "I+C+D@K10",
+   "ens_cnn": "CNN dual_sal@K10",
+   "ens_best_comp": "I+C+D@K10",
+   "ens_mean": "ENS mean@K10",
+   "ens_rank": "ENS rank@K10",
+   "ens_lr": "ENS lr@K10",
+   "prob_attr_hi": "I+C+D+P@K10",
+   "prob_attr_lo": "I+C+D@K10",
+   "prob_cnn_hi": "CNN dual_sal_scalars@K10",
+   "prob_cnn_lo": "CNN dual_sal@K10"
+  },
+  "consolidation": {
+   "I": [
+    "I@K10"
+   ],
+   "I+C": [
+    "I+C@K10"
+   ],
+   "I+C+D": [
+    "I+C+D@K10"
+   ],
+   "cnn_xi": [
+    "CNN xi@K10"
+   ],
+   "cnn_dual": [
+    "CNN dual@K10"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K10"
+   ],
+   "best_attr": "I+C+D@K10",
+   "best_cnn": "CNN dual_sal@K10",
+   "best_ens": "ENS rank@K10",
+   "best_comp": "I+C+D@K10",
+   "best_all": "ENS rank@K10",
+   "ens_k": 10,
+   "ens_attr": "I+C+D@K10",
+   "ens_cnn": "CNN dual_sal@K10",
+   "ens_best_comp": "I+C+D@K10",
+   "ens_mean": "ENS mean@K10",
+   "ens_rank": "ENS rank@K10",
+   "ens_lr": "ENS lr@K10",
+   "prob_attr_hi": "I+C+D+P@K10",
+   "prob_attr_lo": "I+C+D@K10",
+   "prob_cnn_hi": "CNN dual_sal_scalars@K10",
+   "prob_cnn_lo": "CNN dual_sal@K10"
+  },
+  "edema": {
+   "I": [
+    "I@K10"
+   ],
+   "I+C": [
+    "I+C@K10"
+   ],
+   "I+C+D": [
+    "I+C+D@K10"
+   ],
+   "cnn_xi": [
+    "CNN xi@K10"
+   ],
+   "cnn_dual": [
+    "CNN dual@K10"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K10"
+   ],
+   "best_attr": "I+C+D@K10",
+   "best_cnn": "CNN dual_sal@K10",
+   "best_ens": "ENS lr@K10",
+   "best_comp": "I+C+D@K10",
+   "best_all": "ENS lr@K10",
+   "ens_k": 10,
+   "ens_attr": "I+C+D@K10",
+   "ens_cnn": "CNN dual_sal@K10",
+   "ens_best_comp": "I+C+D@K10",
+   "ens_mean": "ENS mean@K10",
+   "ens_rank": "ENS rank@K10",
+   "ens_lr": "ENS lr@K10",
+   "prob_attr_hi": "I+C+D+P@K10",
+   "prob_attr_lo": "I+C+D@K10",
+   "prob_cnn_hi": "CNN dual_sal_scalars@K10",
+   "prob_cnn_lo": "CNN dual_sal@K10"
+  }
+ }
+}

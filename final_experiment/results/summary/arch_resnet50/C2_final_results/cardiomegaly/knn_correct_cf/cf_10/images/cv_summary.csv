@@ -1,0 +1,2 @@
+model,name,auc_mean,auc_std,auc_folds
+dual_sal,Dual Encoder + Saliency,0.9071265515996707,0.0025346697600004985,0.9096;0.9023;0.9085;0.9081;0.9070

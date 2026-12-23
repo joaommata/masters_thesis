@@ -1,0 +1,216 @@
+{
+ "created": "2026-10-29T16:09:18",
+ "n_boot": 5000,
+ "seed": 0,
+ "alpha": 0.05,
+ "model": "MLP",
+ "msp_variant": "threshold",
+ "diseases": [
+  "atelectasis",
+  "cardiomegaly",
+  "consolidation",
+  "edema",
+  "effusion"
+ ],
+ "families": {
+  "I": [
+   "I"
+  ],
+  "I+C": [
+   "I+C"
+  ],
+  "I+C+D": [
+   "I+C+D"
+  ]
+ },
+ "cnn_families": {
+  "xi": [
+   "xi"
+  ],
+  "dual": [
+   "dual"
+  ],
+  "dual_sal": [
+   "dual_sal"
+  ]
+ },
+ "final": {
+  "k": 1,
+  "attr": "I+C+D",
+  "cnn": "dual_sal",
+  "prob": false
+ },
+ "picks": {
+  "atelectasis": {
+   "I": [
+    "I@K1"
+   ],
+   "I+C": [
+    "I+C@K1"
+   ],
+   "I+C+D": [
+    "I+C+D@K1"
+   ],
+   "cnn_xi": [
+    "CNN xi@K1"
+   ],
+   "cnn_dual": [
+    "CNN dual@K1"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K1"
+   ],
+   "best_attr": "I+C+D@K1",
+   "best_cnn": "CNN dual_sal@K1",
+   "best_ens": "ENS rank@K1",
+   "best_comp": "CNN dual_sal@K1",
+   "best_all": "ENS rank@K1",
+   "ens_k": 1,
+   "ens_attr": "I+C+D@K1",
+   "ens_cnn": "CNN dual_sal@K1",
+   "ens_best_comp": "CNN dual_sal@K1",
+   "ens_mean": "ENS mean@K1",
+   "ens_rank": "ENS rank@K1",
+   "ens_lr": "ENS lr@K1"
+  },
+  "cardiomegaly": {
+   "I": [
+    "I@K1"
+   ],
+   "I+C": [
+    "I+C@K1"
+   ],
+   "I+C+D": [
+    "I+C+D@K1"
+   ],
+   "cnn_xi": [
+    "CNN xi@K1"
+   ],
+   "cnn_dual": [
+    "CNN dual@K1"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K1"
+   ],
+   "best_attr": "I+C+D@K1",
+   "best_cnn": "CNN dual_sal@K1",
+   "best_ens": "ENS lr@K1",
+   "best_comp": "I+C+D@K1",
+   "best_all": "ENS lr@K1",
+   "ens_k": 1,
+   "ens_attr": "I+C+D@K1",
+   "ens_cnn": "CNN dual_sal@K1",
+   "ens_best_comp": "I+C+D@K1",
+   "ens_mean": "ENS mean@K1",
+   "ens_rank": "ENS rank@K1",
+   "ens_lr": "ENS lr@K1"
+  },
+  "consolidation": {
+   "I": [
+    "I@K1"
+   ],
+   "I+C": [
+    "I+C@K1"
+   ],
+   "I+C+D": [
+    "I+C+D@K1"
+   ],
+   "cnn_xi": [
+    "CNN xi@K1"
+   ],
+   "cnn_dual": [
+    "CNN dual@K1"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K1"
+   ],
+   "best_attr": "I+C+D@K1",
+   "best_cnn": "CNN dual_sal@K1",
+   "best_ens": "ENS rank@K1",
+   "best_comp": "CNN dual_sal@K1",
+   "best_all": "ENS rank@K1",
+   "ens_k": 1,
+   "ens_attr": "I+C+D@K1",
+   "ens_cnn": "CNN dual_sal@K1",
+   "ens_best_comp": "CNN dual_sal@K1",
+   "ens_mean": "ENS mean@K1",
+   "ens_rank": "ENS rank@K1",
+   "ens_lr": "ENS lr@K1"
+  },
+  "edema": {
+   "I": [
+    "I@K1"
+   ],
+   "I+C": [
+    "I+C@K1"
+   ],
+   "I+C+D": [
+    "I+C+D@K1"
+   ],
+   "cnn_xi": [
+    "CNN xi@K1"
+   ],
+   "cnn_dual": [
+    "CNN dual@K1"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K1"
+   ],
+   "best_attr": "I+C+D@K1",
+   "best_cnn": "CNN dual_sal@K1",
+   "best_ens": "ENS rank@K1",
+   "best_comp": "CNN dual_sal@K1",
+   "best_all": "ENS rank@K1",
+   "ens_k": 1,
+   "ens_attr": "I+C+D@K1",
+   "ens_cnn": "CNN dual_sal@K1",
+   "ens_best_comp": "CNN dual_sal@K1",
+   "ens_mean": "ENS mean@K1",
+   "ens_rank": "ENS rank@K1",
+   "ens_lr": "ENS lr@K1"
+  },
+  "effusion": {
+   "I": [
+    "I@K1"
+   ],
+   "I+C": [
+    "I+C@K1"
+   ],
+   "I+C+D": [
+    "I+C+D@K1"
+   ],
+   "cnn_xi": [
+    "CNN xi@K1"
+   ],
+   "cnn_dual": [
+    "CNN dual@K1"
+   ],
+   "cnn_dual_sal": [
+    "CNN dual_sal@K1"
+   ],
+   "best_attr": "I+C+D@K1",
+   "best_cnn": "CNN dual_sal@K1",
+   "best_ens": "ENS rank@K1",
+   "best_comp": "I+C+D@K1",
+   "best_all": "ENS rank@K1",
+   "ens_k": 1,
+   "ens_attr": "I+C+D@K1",
+   "ens_cnn": "CNN dual_sal@K1",
+   "ens_best_comp": "I+C+D@K1",
+   "ens_mean": "ENS mean@K1",
+   "ens_rank": "ENS rank@K1",
+   "ens_lr": "ENS lr@K1"
+  }
+ },
+ "arms": {
+  "diffusion": "diffusion_hml_sub20k",
+  "KNN": "knn_correct_cf_sub20k"
+ },
+ "diseases_external": [
+  "atelectasis",
+  "cardiomegaly",
+  "consolidation",
+  "edema",
+  "effusion"
+ ]
+}

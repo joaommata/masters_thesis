@@ -63,7 +63,8 @@ echo
 # Longest/most specific first: the env and data folders sit next to the results
 # folder, and the old data path is also reachable as <repo>/data.
 cd "$NEW_REPO"
-mapfile -t FILES < <(git ls-files -- \
+FILES=()   # a read loop, not mapfile: macOS ships bash 3.2
+while IFS= read -r f; do FILES+=("$f"); done < <(git ls-files -- \
     'final_experiment/*.py' 'final_experiment/*.sh' 'final_experiment/*.ipynb' \
     'code/c1/*.py' 'code/c2/*.py' | grep -v '^final_experiment/configure.sh$')
 export OLD_REPO OLD_RESULTS OLD_DATA OLD_ENV NEW_REPO NEW_RESULTS NEW_DATA NEW_ENV

@@ -37,6 +37,12 @@ cd -
   Grad-CAMs and X-ray figures.
 - **Check.** Run `notebooks/TABLES.ipynb`. It rebuilds every LaTeX table in `tables/`, so
   `git diff tables/` should show no changed numbers.
+- **On a laptop (macOS or Linux, no GPU).** The analysis notebooks and the
+  attribute MLP run on CPU; the image CNN needs a GPU. Part 1 unpacks to about
+  7.5 GB, both parts to about 30 GB. On macOS, `brew install zstd python@3.9`, and
+  if `tar --zstd` is refused use `zstd -dc f.tar.zst | tar -xf -`. `pyradiomics`
+  is only needed to recompute C1 attributes: drop it from `requirements.txt` if it
+  fails to install.
 
 ## 2. The backup (shared drive, private)
 

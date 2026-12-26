@@ -43,12 +43,16 @@ OVERWRITE="${OVERWRITE:-}"
 # WITH_PROB=1: train I+C+D+P (ablation winner + the dual_sal_scalars C0 scalars) into
 # attributes_prob/ instead of the probability-free ablation.
 WITH_PROB="${WITH_PROB:-}"
+# NO_EMB=1: the same configs without C0's embedding, into attributes_noemb/.
+NO_EMB="${NO_EMB:-}"
 
 mkdir -p /zhome/d0/a/221493/thesis/logs
 echo "Host: $(hostname)"; echo "Start: $(date)"
 echo "Disease: $DISEASE | source: $CF_SOURCE/$CF_STRATEGY${SUBSET:+/sub$SUBSET} | K: $CF_COUNT"
-if [[ -n "$WITH_PROB" ]]; then DEFAULT_CONFIGS="I+C+D+P"; else DEFAULT_CONFIGS="I,C,D,I+C,I+C+D"; fi
-echo "Configs: ${CONFIGS:-$DEFAULT_CONFIGS} | with prob: ${WITH_PROB:-no} | overwrite: ${OVERWRITE:-no}"
+if [[ -n "$WITH_PROB" ]]; then DEFAULT_CONFIGS="I+C+D+P"
+elif [[ -n "$NO_EMB" ]]; then DEFAULT_CONFIGS="I,C,D,I+C,I+C+D,S,I+S,I+C+D+S,I+Q,I+C+D+Q"
+else DEFAULT_CONFIGS="I,C,D,I+C,I+C+D"; fi
+echo "Configs: ${CONFIGS:-$DEFAULT_CONFIGS} | with prob: ${WITH_PROB:-no} | no emb: ${NO_EMB:-no} | overwrite: ${OVERWRITE:-no}"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 
 source /work3/s251710/thesis_env/bin/activate || { echo "Env failed"; exit 1; }
@@ -61,6 +65,7 @@ python -u "$FE/code/c2_train_attributes.py" \
     ${SUBSET:+--subset "$SUBSET"} \
     ${CONFIGS:+--configs "$CONFIGS"} \
     ${WITH_PROB:+--with-prob} \
+    ${NO_EMB:+--no-emb} \
     ${OVERWRITE:+--overwrite}
 
 echo "Finished: $(date)"

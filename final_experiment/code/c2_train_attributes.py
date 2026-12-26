@@ -49,6 +49,30 @@ K=10 run also holds K=5 and K=1 exactly: c2_derive_k.py averages a prefix of the
 per-slot probabilities written to fold_<i>_slot_probs.npz. `I` has no CF block and
 is scored once (k_used=1).
 
+Without C0's embedding (--no-emb): the same configs with every emb_* / cf_emb_*
+part dropped, so I = attrs(x), C = attrs(CF), D = scaled attrs(x) - scaled attrs(CF).
+It answers "is the signal in the attributes and counterfactuals, or only in C0's
+embedding (which contains C0's logit exactly)?". Writes to .../cf_<K>/attributes_noemb.
+
+A retrieved counterfactual always comes from the opposite PREDICTED class, so its
+attributes reveal which side C0 predicted, and C0's error rate differs several-fold
+between sides. --no-emb therefore adds a fifth block
+
+    S   Side    C0's binary prediction at its threshold (one 0/1 column)
+
+and the configs S (the side alone, a reference), I+S and I+C+D+S: "do counterfactuals
+add to the image's attributes once the predicted side is known?" is I+C+D+S vs I+S.
+
+The confidence control goes one step further with block
+
+    Q   Query confidence   [p_xi, C0's 0/1 prediction]   (query only, no CF scalar)
+
+in configs I+Q and I+C+D+Q: "do counterfactuals add anything beyond C0's confidence?"
+is I+C+D+Q vs I+Q. Q is NOT the --with-prob block P, which has five scalars including
+the counterfactual's own probability.
+
+    python c2_train_attributes.py --disease effusion --cf-source knn --cf-count 10 --no-emb
+
 Results land in .../<source>/cf_<K>/attributes, in the same layout the ensemble,
 derive and bootstrap code read. The B/M/MCF ladder this replaced is in
 archive/c2_train_attributes_ladder.py.
@@ -80,10 +104,16 @@ CONFIGS = ["I", "C", "D", "I+C", "I+C+D"]
 # --with-prob configs: the ablation winner plus the C0 scalars. Kept out of CONFIGS so
 # the probability-free ablation can never pick one up by default.
 PROB_CONFIGS = ["I+C+D+P"]
+# --no-emb only: the predicted-side control (block S).
+SIDE_CONFIGS = ["S", "I+S", "I+C+D+S", "I+Q", "I+C+D+Q"]
 MODEL = "MLP"
 # Configs whose values depend on WHICH counterfactual the query was paired with.
-CF_DEPENDENT = {c for c in CONFIGS + PROB_CONFIGS if c != "I"}
+# Query-only configs score the same on every CF slot.
+QUERY_ONLY = {"I", "S", "I+S", "I+Q"}
+CF_DEPENDENT = {c for c in CONFIGS + PROB_CONFIGS + SIDE_CONFIGS if c not in QUERY_ONLY}
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+# --no-emb: drop C0's embedding from every block (set in run()).
+NO_EMB = False
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -131,6 +161,7 @@ def feature_columns(df, disease):
             f"StandardScaler the way cam_path did.")
     # Not a feature list: the query-probability column the P block reads.
     cols["prob"] = f"{disease}_prob"
+    cols["pred"] = f"{disease}_pred"      # block S: C0's 0/1 prediction
     return cols
 
 
@@ -149,13 +180,17 @@ def block(df, cols, b):
         p_cf = df["cf_prob"].values.astype(np.float64)
         return [np.stack([p_xi, _entropy(p_xi), p_cf, _entropy(p_cf), p_xi - p_cf],
                          axis=1)]
+    if b == "S":
+        return [df[[cols["pred"]]].values.astype(np.float64)]
+    if b == "Q":
+        return [df[[cols["prob"], cols["pred"]]].values.astype(np.float64)]
     if b == "I":
-        return [df[cols["attr"]].values, df[cols["emb"]].values]
+        return [df[cols["attr"]].values] + ([] if NO_EMB else [df[cols["emb"]].values])
     if b == "C":
-        return [df[cols["cf_attr"]].values, df[cols["cf_emb"]].values]
+        return [df[cols["cf_attr"]].values] + ([] if NO_EMB else [df[cols["cf_emb"]].values])
     if b == "D":
-        return [df[cols["delta"]].values,
-                df[cols["emb"]].values - df[cols["cf_emb"]].values]
+        return [df[cols["delta"]].values] + ([] if NO_EMB else
+                [df[cols["emb"]].values - df[cols["cf_emb"]].values])
     raise ValueError(f"unknown block {b!r}")
 
 
@@ -244,17 +279,23 @@ def score_cf_anchor(train_df, test_slots):
 # ══════════════════════════════════════════════════════════════════════════════
 
 def run(args):
+    global NO_EMB
+    NO_EMB = args.no_emb
+    if args.no_emb and args.with_prob:
+        raise SystemExit("--no-emb and --with-prob are separate studies; pick one")
     src = cf_source_from_args(args)
-    allowed = PROB_CONFIGS if args.with_prob else CONFIGS
+    allowed = (PROB_CONFIGS if args.with_prob
+               else CONFIGS + SIDE_CONFIGS if args.no_emb else CONFIGS)
     configs = [c.strip() for c in args.configs.split(",")] if args.configs else allowed
     unknown = [c for c in configs if c not in allowed]
     if unknown:
         raise SystemExit(f"unknown configs {unknown}; expected {allowed}"
-                         f"{'' if args.with_prob else ' (P configs need --with-prob)'}")
+                         f"{'' if args.with_prob else ' (P configs need --with-prob, S/Q configs --no-emb)'}")
 
     out_dir = os.path.join(RESULTS_DIR, "C2_final_results", args.disease,
                            src.name, f"cf_{args.cf_count}",
-                           "attributes_prob" if args.with_prob else "attributes")
+                           "attributes_prob" if args.with_prob
+                           else "attributes_noemb" if args.no_emb else "attributes")
     os.makedirs(out_dir, exist_ok=True)
     if os.path.exists(os.path.join(out_dir, "cv_summary.csv")) and not args.overwrite:
         print(f"  cv_summary.csv already present in {out_dir}  (--overwrite to rebuild)")
@@ -266,7 +307,8 @@ def run(args):
     print(f"  folds:   {fold_dir(args.disease, src.name, args.cf_count)}")
     print(f"  results: {out_dir}")
     print(f"  configs: {', '.join(configs)}  "
-          f"({'with C0 scalars' if args.with_prob else 'no prob'})   device: {DEVICE}")
+          f"({'with C0 scalars' if args.with_prob else 'no prob'}"
+          f"{', no C0 embedding' if args.no_emb else ''})   device: {DEVICE}")
 
     results = {c: [] for c in configs}
     results["cf_anchor"] = []
@@ -359,6 +401,7 @@ def run(args):
                    "n_folds": args.n_folds,
                    "design": ("ablation winner + C0 scalars [p_xi, H(p_xi), p_cf, "
                               "H(p_cf), p_xi - p_cf]" if args.with_prob
+                              else "block ablation, no prob, no C0 embedding" if args.no_emb
                               else "block ablation, no prob"),
                    "configs": configs, "models": [MODEL],
                    "cf_dependent_configs": sorted(CF_DEPENDENT),
@@ -381,6 +424,8 @@ def main():
     ap.add_argument("--with-prob", action="store_true",
                     help=f"train {','.join(PROB_CONFIGS)} (the C0 scalars of "
                          f"dual_sal_scalars added) into attributes_prob/")
+    ap.add_argument("--no-emb", action="store_true",
+                    help="drop C0's embedding from every block; writes to attributes_noemb/")
     add_cf_args(ap)
     run(ap.parse_args())
 
